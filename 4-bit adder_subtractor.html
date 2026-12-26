@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>4-bit adder/subtractor</title>
+<meta name="claude:search" content="An interactive 4-bit ripple-carry adder/subtractor logic circuit with XOR gates and full adders. Click the input bits and the mode line M to see carries and sum bits update. Drawn as a hand-marked whiteboard.">
+<link href="https://fonts.googleapis.com/css2?family=Kalam:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;color-scheme:light;--wall:#cfd4d8;--board:#fdfdfb;--ink:#1f2a36;--on:#d62f2f;--blue:#1c5fc4;--fill:#e8eef6;--frame:#9aa3ab;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--wall:#111518;--board:#202a2c;--ink:#e9efec;--on:#ff7b72;--blue:#7db4ff;--fill:#2c3a40;--frame:#5b666c}}
+:root[data-theme="dark"]{color-scheme:dark;--wall:#111518;--board:#202a2c;--ink:#e9efec;--on:#ff7b72;--blue:#7db4ff;--fill:#2c3a40;--frame:#5b666c}
+html,body{height:100%;margin:0}
+body{background:var(--wall);display:flex;align-items:center;justify-content:center;overflow:auto}
+svg{width:min(98vw,calc(96vh * 16 / 9));min-width:640px;aspect-ratio:16/9;background:var(--board);border:8px solid var(--frame);border-radius:10px;box-sizing:border-box;font-family:Kalam,"Comic Sans MS",cursive;flex:none;margin:auto}
+text{fill:var(--ink);font-size:30px;text-anchor:middle;user-select:none}
+.w{fill:none;stroke:var(--ink);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}
+.w.on{stroke:var(--on);stroke-width:6}
+.dot{fill:var(--ink)}.dot.on{fill:var(--on)}
+.g{fill:var(--fill);stroke:var(--ink);stroke-width:3.5;stroke-linejoin:round}
+.v{font-size:28px;font-weight:700}.on-t{fill:var(--on)}
+.btn{cursor:pointer}.btn circle{fill:var(--board);stroke:var(--blue);stroke-width:4}
+.btn text{font-size:34px;font-weight:700;fill:var(--blue)}
+.btn.on circle{fill:var(--on);stroke:var(--on)}.btn.on text{fill:var(--board)}
+.btn:hover circle{stroke-width:7}.btn:focus{outline:none}.btn:focus-visible circle{stroke:var(--ink);stroke-width:7;stroke-dasharray:8 6}
+tspan.s{font-size:.65em}
+</style>
+</head>
+<body>
+<svg viewBox="0 0 1600 900" role="group" aria-label="4-bit adder subtractor circuit"></svg>
+<script>
+const svg=document.querySelector('svg');
+const s={a:[1,0,1,0],b:[1,1,0,0],m:0}; // index 0 = least significant bit
+const X=[1300,950,600,250];
+const sub=(n,i)=>`${n}<tspan class="s" dy="8">${i}</tspan>`;
+const on=v=>v?' on':'';
+const wire=(d,v)=>`<path class="w${on(v)}" d="${d}"/>`;
+const text=(x,y,t,cls='',extra='')=>`<text x="${x}" y="${y}" class="${cls}" ${extra}>${t}</text>`;
+const val=(x,y,v)=>text(x,y,v,'v'+(v?' on-t':''));
+const head=(x,y,v,left)=>`<path class="w${on(v)}" d="${left?`M${x+18} ${y-10}L${x} ${y}L${x+18} ${y+10}`:`M${x-10} ${y-18}L${x} ${y}L${x+10} ${y-18}`}"/>`;
+const button=(x,y,v,key,label)=>`<g class="btn${on(v)}" data-k="${key}" tabindex="0" role="button" aria-pressed="${!!v}" aria-label="${label}"><circle cx="${x}" cy="${y}" r="28"/>${text(x,y+12,v)}</g>`;
+const num=a=>a.reduce((t,v,i)=>t+(v<<i),0);
+const signed=n=>n>7?n-16:n;
+
+function draw(){
+  const c=[s.m],x=[],S=[];
+  for(let i=0;i<4;i++){
+    x[i]=s.b[i]^s.m;
+    S[i]=s.a[i]^x[i]^c[i];
+    c[i+1]=(s.a[i]&x[i])|(c[i]&(s.a[i]^x[i]));
+  }
+  let h=text(800,44,'4-bit adder / subtractor. Click any blue or red circle.');
+  h+=wire('M170 210H1515',s.m)+wire('M1500 210V590H1430',s.m)+head(1430,590,s.m,true);
+  h+=button(1540,210,s.m,'m','Mode M')+text(1540,165,'M')+text(1530,265,s.m?'subtract':'add');
+  h+=`<circle class="dot${on(s.m)}" cx="1500" cy="210" r="8"/>`;
+  X.forEach((p,i)=>{
+    const g=p-55;
+    h+=wire(`M${p-80} 210V316`,s.m)+wire(`M${p-30} 140V316`,s.b[i])+wire(`M${p+100} 140V520`,s.a[i])+head(p+100,520,s.a[i]);
+    if(i<3)h+=`<circle class="dot${on(s.m)}" cx="${p-80}" cy="210" r="8"/>`;
+    h+=text(p-30,70,sub('B',i))+text(p+100,70,sub('A',i))+button(p-30,112,s.b[i],'b'+i,'B'+i)+button(p+100,112,s.a[i],'a'+i,'A'+i);
+    h+=`<path class="g" d="M${g-38} 310Q${g} 328 ${g+38} 310C${g+38} 355 ${g+20} 385 ${g} 402C${g-20} 385 ${g-38} 355 ${g-38} 310Z"/><path class="w" d="M${g-38} 296Q${g} 314 ${g+38} 296"/>`;
+    h+=wire(`M${g} 402V520`,x[i])+head(g,520,x[i])+val(g-20,470,x[i]);
+    h+=`<rect class="g" x="${p-100}" y="520" width="230" height="140" rx="6"/>`+text(p+15,602,'FA');
+    h+=wire(`M${p+15} 660V720`,S[i])+head(p+15,720,S[i])+text(p+15,757,sub('S',i))+val(p+55,705,S[i]);
+    const v=c[i+1];
+    if(i<3){
+      h+=wire(`M${p-100} 590H${p-220}`,v)+head(p-220,590,v,true)+text(p-160,570,sub('C',i+1))+val(p-160,628,v);
+    }else h+=wire(`M${p-100} 590H70V720`,v)+head(70,720,v)+text(70,757,sub('C',4))+val(100,705,v);
+  });
+  h+=text(1465,570,sub('C',0))+val(1465,628,s.m);
+
+  const A=num(s.a),B=num(s.b),R=num(S),C=c[4],V=c[3]^c[4];
+  const bin=n=>n.toString(2).padStart(4,'0'),op=s.m?'−':'+';
+  const unsigned=s.m?(C?`${A} − ${B} = ${R}`:`${A} − ${B} = ${A-B} (borrow, shown as ${R})`)
+                    :`${A} + ${B} = ${A+B}${C?` (carry out, S = ${R})`:''}`;
+  const sr=s.m?signed(A)-signed(B):signed(A)+signed(B);
+  h+=`<path class="w" d="M60 785Q800 778 1540 786"/>`;
+  h+=text(280,828,`${bin(A)} ${op} ${bin(B)} → ${bin(R)}`,'v')+text(280,870,s.m?'B is inverted and C₀ adds 1':'B passes through unchanged');
+  h+=text(820,828,'Unsigned')+text(820,870,unsigned,'v');
+  h+=text(1330,828,"Signed (2’s complement)")+text(1330,870,`${signed(A)} ${op} (${signed(B)}) = ${V?sr+', overflow':sr}`,'v'+(V?' on-t':''));
+  svg.innerHTML=h;
+}
+function flip(k){
+  if(k==='m')s.m^=1;else s[k[0]][+k[1]]^=1;
+  draw();
+  svg.querySelector(`[data-k="${k}"]`).focus({preventScroll:true});
+}
+svg.addEventListener('click',e=>{const g=e.target.closest('.btn');if(g)flip(g.dataset.k)});
+svg.addEventListener('keydown',e=>{const g=e.target.closest('.btn');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();flip(g.dataset.k)}});
+draw();
+</script>
+</body>
+</html>
