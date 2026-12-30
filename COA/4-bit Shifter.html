@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>4-bit combinational circuit shifter</title>
+<style>
+:root{--bg:#fff;--ink:#1c1c1c;--off:#555;--on:#d9480f;--hl:#ffe8cc;color-scheme:light dark}
+@media(prefers-color-scheme:dark){:root{--bg:#16181c;--ink:#e8e8e8;--off:#a0a4aa;--on:#ff922b;--hl:#4a3218}}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.9fr);gap:2vw;height:100vh;height:100dvh;padding:6px 10px;box-sizing:border-box}
+svg{width:100%;height:100%;min-height:0;display:block}
+aside{align-self:center;font-size:clamp(11px,min(3.6vh,1.9vw),20px);text-align:center}
+h1{font-size:1.2em}
+table{border-collapse:collapse;width:100%}
+th,td{padding:.35em}
+thead{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+tbody{border-bottom:2px solid var(--ink)}
+tbody tr{cursor:pointer}tr.sel{background:var(--hl);font-weight:bold}
+@media(orientation:portrait){main{display:block;height:auto}svg{height:auto}aside{font-size:clamp(11px,3.5vw,18px)}}
+text{fill:var(--ink);font-size:21px}
+.i{font-style:italic}.m{text-anchor:middle}
+.w{fill:none;stroke:var(--off);stroke-width:2}.w.on{stroke:var(--on);stroke-width:4}
+.c{fill:none;stroke:var(--bg);stroke-width:9}
+.d{fill:var(--off)}.d.on{fill:var(--on)}
+.box{fill:none;stroke:var(--ink);stroke-width:2}
+circle.k{fill:var(--bg);stroke:var(--off);stroke-width:2}.on>circle.k{fill:var(--on);stroke:var(--on)}
+.v{font-weight:bold;text-anchor:middle}.on>.v{fill:var(--bg)}
+[data-k]{cursor:pointer;outline:none}[data-k]:focus-visible circle{stroke:var(--ink);stroke-width:5}
+</style></head><body>
+<main>
+<svg id="s" viewBox="105 12 620 980" role="group" aria-label="4-bit combinational circuit shifter"></svg>
+<aside>
+<h1>4-bit combinational circuit shifter</h1>
+<table><thead><tr><th>Select</th><th colspan="4">Output</th></tr><tr><th><i>S</i></th><th><i>H</i><sub>0</sub></th><th><i>H</i><sub>1</sub></th><th><i>H</i><sub>2</sub></th><th><i>H</i><sub>3</sub></th></tr></thead><tbody id="t"></tbody></table>
+<div id="res" aria-live="polite"></div>
+<p>Click an input circle to toggle it, or a table row to set S.</p>
+</aside>
+</main>
+<script>
+const v={s:0,ir:0,a0:1,a1:0,a2:1,a3:1,il:0};
+const names=[['ir','a0','a1','a2'],['a1','a2','a3','il']];
+const sym=n=>n[0]=='i'?`<i>I</i><sub>${n[1].toUpperCase()}</sub>`:`<i>A</i><sub>${n[1]}</sub>`;
+function draw(){
+ let h='';
+ const W=(d,x)=>h+=`<path class="c" d="${d}"/><path class="w${x?' on':''}" d="${d}"/>`;
+ const J=(x,y,z)=>h+=`<circle class="d${z?' on':''}" cx="${x}" cy="${y}" r="5"/>`;
+ const T=(x,y,t,sub='',c='')=>h+=`<text x="${x}" y="${y}" class="${c}">${t}<tspan font-size="15" dy="4">${sub}</tspan></text>`;
+ const B=(x,y,z,k,name)=>h+=`<g class="${z?'on':''}" ${k?`data-k="${k}" tabindex="0" role="button"`:'role="img"'} aria-label="${name} = ${z}"><circle class="k" cx="${x}" cy="${y}" r="15"/><text class="v" x="${x}" y="${y+7}">${z}</text></g>`;
+ const {s,ir,a0,a1,a2,a3,il}=v, H=names[s].map(n=>v[n]);
+ W('M249 140V216H460',ir);
+ W('M186 305H372V422H460',a0);
+ W('M186 380H331M460 244H331V627H460',a1);
+ W('M186 450H460M291 450V831H460',a2);
+ W('M186 518H251V654H460',a3);
+ W('M251 912V859H460',il);
+ W('M411 72V781H460M411 168H460M411 373H460M411 578H460',s);
+ J(331,380,a1);J(291,450,a2);[168,373,578].forEach(y=>J(411,y,s));
+ [141,346,550,755].forEach((y,i)=>{
+  const out=[208,413,618,823][i], p0=[216,422,627,831][i], p1=[244,450,654,859][i];
+  h+=`<rect class="box" x="461" y="${y}" width="155" height="133"/>`;
+  T(475,y+34,'S','','i');T(475,p0+6,'0');T(475,p1+6,'1');T(508,out+7,'MUX');
+  h+=`<path class="w${H[i]?' on':''}" stroke-dasharray="6 4" d="M495 ${s?p1:p0}H570L590 ${out}H616"/>`;
+  W(`M616 ${out}H662`,H[i]);T(668,out+7,'H',i,'i');B(708,out,H[i],'','H'+i);
+ });
+ [305,380,450,518].forEach((y,i)=>{T(151,y+7,'A',i,'i');B(125,y,v['a'+i],'a'+i,'A'+i)});
+ T(249,77,'Serial','','m');T(249,103,'input (<tspan class="i">I</tspan><tspan font-size="15" dy="4">R</tspan><tspan dy="-4">)</tspan>','','m');B(249,128,ir,'ir','IR');
+ T(251,950,'Serial','','m');T(251,976,'input (<tspan class="i">I</tspan><tspan font-size="15" dy="4">L</tspan><tspan dy="-4">)</tspan>','','m');B(251,912,il,'il','IL');
+ T(411,32,'Select','','m');B(411,58,s,'s','Select S');
+ T(432,65,'0 for shift right (down)');T(432,91,'1 for shift left (up)');
+ document.getElementById('s').innerHTML=h;
+ t.innerHTML=names.map((r,i)=>`<tr data-r="${i}" tabindex="0" class="${i==s?'sel':''}"><td>${i}</td>${r.map(n=>`<td>${sym(n)}</td>`).join('')}</tr>`).join('');
+ res.innerHTML=`<p><b>Shift ${s?'left (up)':'right (down)'}</b></p><p><i>H</i><sub>0</sub><i>H</i><sub>1</sub><i>H</i><sub>2</sub><i>H</i><sub>3</sub> = <b>${H.join('')}</b></p>`;
+}
+function act(e){
+ const g=e.target.closest('[data-k],[data-r]');if(!g)return;
+ const k=g.dataset.k,r=g.dataset.r;
+ if(k)v[k]^=1;else v.s=+r;
+ draw();
+ document.querySelector(k?`[data-k="${k}"]`:`[data-r="${r}"]`).focus({preventScroll:true});
+}
+addEventListener('click',act);
+addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.closest('[data-k],[data-r]')){e.preventDefault();act(e)}});
+draw();
+</script></body></html>
