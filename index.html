@@ -1,232 +1,138 @@
-
-<!DOCTYPE html>
+---
+layout: null
+---
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-<title>ECE Interactive Simulation Library</title>
-
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECE Interactive Simulation Library | Jasmeen Kaur</title>
 <style>
-* {
-  box-sizing: border-box;
-}
-
-body {
-  margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f2f5fa;
-  color: #172b4d;
-}
-
-header {
-  background: #102b50;
-  color: white;
-  text-align: center;
-  padding: 38px 15px;
-  border-bottom: 5px solid #c49a45;
-}
-
-header h1 {
-  margin: 0 0 12px;
-  font-size: 30px;
-}
-
-header p {
-  margin: 5px 0;
-  color: #dce7f5;
-}
-
-.container {
-  max-width: 1150px;
-  margin: 30px auto;
-  padding: 0 20px;
-}
-
-h2 {
-  color: #102b50;
-  margin-bottom: 8px;
-}
-
-.subtitle {
-  color: #64748b;
-  margin-bottom: 25px;
-}
-
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 20px;
-}
-
-.card {
-  background: white;
-  padding: 23px;
-  border-radius: 12px;
-  border-left: 5px solid #c49a45;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.08);
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 7px 18px rgba(0,0,0,0.13);
-}
-
-.card h3 {
-  color: #102b50;
-  margin: 0 0 12px;
-  font-size: 19px;
-}
-
-.card p {
-  color: #526174;
-  line-height: 1.5;
-  flex-grow: 1;
-}
-
-.card a {
-  display: inline-block;
-  background: #102b50;
-  color: white;
-  padding: 11px 15px;
-  border-radius: 6px;
-  text-align: center;
-  text-decoration: none;
-  font-weight: bold;
-  margin-top: 10px;
-}
-
-.card a:hover {
-  background: #c49a45;
-  color: #102b50;
-}
-
-#status {
-  text-align: center;
-  padding: 25px;
-  color: #526174;
-}
-
-footer {
-  text-align: center;
-  padding: 22px;
-  background: #102b50;
-  color: white;
-  margin-top: 45px;
-  border-top: 4px solid #c49a45;
-}
+:root{--navy:#102b50;--navy-deep:#0a203f;--gold:#c49a45;--gold-dark:#91671e;--ink:#172b4d;--muted:#526174;--line:#dce3ec;--paper:#fff;--bg:#f2f5fa}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:flex;flex-direction:column}button,input{font:inherit}button,a,input{outline-offset:4px}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold-dark)}
+.hero{background:var(--navy);color:white;border-bottom:5px solid var(--gold);padding:48px 24px 46px;text-align:center}.eyebrow{margin:0 0 12px;color:#e9cf94;font-size:12px;letter-spacing:2px;font-weight:700;text-transform:uppercase}.hero h1{font-size:clamp(29px,5vw,46px);line-height:1.12;margin:0 auto 14px;letter-spacing:-1.5px;max-width:850px}.hero p:last-child{margin:0;color:#dce7f5}
+main{width:min(1180px,100%);margin:0 auto;padding:30px 24px 48px;flex:1}
+.toolbar{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px}.toolbar h2{margin:0;font-size:23px}.search{display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #b9c8da;border-radius:10px;padding:10px 12px;flex:1;max-width:420px;min-width:220px}.search input{width:100%;border:0;background:transparent;color:var(--ink);min-width:0}.search input:focus{outline:0}.search:focus-within{outline:2px solid var(--gold-dark)}.search span{color:var(--muted);font-size:20px}
+.filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 14px}.subject{position:relative;background:white;text-align:left;border:1px solid var(--line);border-top:4px solid var(--gold);border-radius:10px;padding:15px 16px;color:var(--navy);cursor:pointer;min-height:113px;transition:box-shadow .15s,background .15s}.subject:hover{box-shadow:0 4px 12px #102b501c}.subject[aria-pressed=true]{background:var(--navy);color:white;border-color:var(--navy);border-top-color:var(--gold)}.subject-head{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:17px;font-weight:750}.count{border-radius:999px;background:#f5ead2;color:#735015;min-width:31px;text-align:center;padding:3px 8px;font-size:14px}.subject small{display:block;margin-top:8px;color:var(--muted);font-size:13px;line-height:1.35}.subject[aria-pressed=true] small{color:#dce7f5}.all{border:1px solid var(--line);border-radius:999px;background:#fff;color:var(--navy);padding:7px 15px;cursor:pointer;font-weight:650}.all[aria-pressed=true]{background:var(--navy);border-color:var(--navy);color:#fff}
+.summary{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:20px 0;color:var(--muted);font-size:14px}.group{margin:26px 0 36px}.group-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:12px;border-bottom:1px solid var(--line);padding-bottom:10px}.group-head h2{margin:0;font-size:22px;color:var(--navy);letter-spacing:-.4px}.group-head span{font-size:13px;color:var(--muted)}.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.card{display:flex;flex-direction:column;padding:20px;border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;background:white;box-shadow:0 2px 6px #102b5008;min-height:135px}.card h3{font-size:17px;line-height:1.4;margin:0 0 18px;overflow-wrap:anywhere;color:var(--navy);font-weight:650}.card a{margin-top:auto;align-self:flex-start;background:var(--navy);color:white;padding:9px 13px;border-radius:6px;text-decoration:none;font-size:14px;font-weight:600}.card a:hover{background:var(--navy-deep)}.empty{padding:36px 20px;background:#fff;border:1px solid var(--line);border-radius:10px;color:var(--muted);text-align:center}
+footer{border-top:4px solid var(--gold);background:var(--navy);color:white;font-size:13px;padding:24px;text-align:center}
+@media(max-width:800px){.filters{grid-template-columns:repeat(2,minmax(0,1fr))}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:480px){main{padding:22px 14px 32px}.hero{padding:35px 16px}.cards{grid-template-columns:1fr}.subject{padding:12px}.subject-head{font-size:15px}.search{max-width:none;min-width:100%}.group-head h2{font-size:19px}}
 </style>
 </head>
-
 <body>
-
-<header>
-  <h1>ECE Interactive Simulation Library</h1>
-  <p>Department of Electronics & Communication Engineering</p>
-  <p>Learn Digital Electronics through Interactive Simulations</p>
-</header>
-
-<div class="container">
-
-  <h2>Available Simulations</h2>
-
-  <p class="subtitle">
-    Select a simulation below to explore its working interactively.
-  </p>
-
-  <div id="status">Loading simulations...</div>
-
-  <div class="grid" id="simulationGrid"></div>
-
-</div>
-
-<footer>
-  © Jasmeen Kaur | Deptt. of ECE | LKCTC
-</footer>
-
+<header class="hero"><p class="eyebrow">Department of ECE · LKCTC</p><h1>ECE Interactive Simulation Library</h1><p>Explore circuits, machines and computer organisation through interactive simulations.</p></header>
+<main>
+<div class="toolbar"><h2>Browse by subject</h2><label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Search simulations…" aria-label="Search simulations"></label></div>
+<nav id="filters" class="filters" aria-label="Filter by subject"></nav>
+<div class="summary"><button class="all" id="all" type="button" aria-pressed="true">All simulations</button><span id="status" role="status" aria-live="polite">Loading simulations…</span></div>
+<div id="results"></div>
+<noscript><p class="empty">Please enable JavaScript to browse the simulations.</p></noscript>
+</main>
+<footer>© Jasmeen Kaur | Deptt. of ECE | LKCTC</footer>
+<!-- GitHub Pages generates this inventory from the published files at build time. -->
+<template id="inventory">
+{% for file in site.static_files %}
+<span data-path="{{ file.path | escape }}"></span>
+{% endfor %}
+{% for item in site.pages %}
+{% unless item.simulation_redirect %}
+<span data-path="{{ item.path | escape }}"></span>
+{% endunless %}
+{% endfor %}
+</template>
 <script>
-const username = "jasmeen-hash";
-const repository = "ece-simulations";
-const branch = "main";
-
-const apiURL =
-  `https://api.github.com/repos/${username}/${repository}/contents/?ref=${branch}`;
-
-function makeTitle(filename) {
-  return filename
-    .replace(/\.html$/i, "")
-    .replace(/[_-]+/g, " ")
-    .replace(/\s+/g, " ")
-    .trim()
-    .replace(/\b\w/g, letter => letter.toUpperCase());
+"use strict";
+const subjects = [
+  {id:"BEE",name:"Basic Electrical Engineering"},
+  {id:"DE",name:"Digital Electronics"},
+  {id:"COA",name:"Computer Organisation & Architecture"},
+  {id:"Miscellaneous",name:"Miscellaneous"}
+];
+// Classify old root-level files until migration is complete.
+const legacySubjects = {
+  "3-Phase Induction Motor_ Stator and Rotor.html": "BEE",
+  "3-Phase Rotating Magnetic Field.html": "BEE",
+  "Construction of a 3-Phase Induction Motor.html": "BEE",
+  "Construction of a Single-Phase Induction Motor.html": "BEE",
+  "DC Motor_ Force, Torque and the Commutator.html": "BEE",
+  "Rotating Magnetic Field – 2 phase.html": "BEE",
+  "Shaded pole Field Sweeps Rotor.html": "BEE",
+  "Working Principle of a 3-Phase Induction Motor.html": "BEE",
+  "Digital code in, voltage out (chalkboard DAC).html": "DE",
+  "Dual Slope ADC.html": "DE",
+  "R-2R Ladder DAC_ interactive chalkboard.html": "DE",
+  "SAR ADC Counter.html": "DE",
+  "counter_adc_chalkboard.html": "DE",
+  "cpld_interactive_demo.html": "DE",
+  "fpga_lut_interactive_demo.html": "DE",
+  "johnson_counter_step_through.html": "DE",
+  "pipo_shift_register_step_through.html": "DE",
+  "piso_shift_register_step_through.html": "DE",
+  "ring_counter_with_waveform.html": "DE",
+  "sample_and_hold_interactive.html": "DE",
+  "sipo_shift_register_step_through.html": "DE",
+  "siso_shift_register_step_through.html": "DE",
+  "4 bit Arithmetic Circuit.html": "COA",
+  "4-bit adder_subtractor.html": "COA",
+  "ram_binary_cell_simulator.html": "COA"
+};
+const aliases = new Map([["bee","BEE"],["de","DE"],["coa","COA"],["miscellaneous","Miscellaneous"],["misc","Miscellaneous"]]);
+const ignore = new Set(["index.html","index.htm","404.html"]);
+const supportFolders = new Set(["assets","images","css","js","scripts","styles","lib","libs","vendor"]);
+function titleFor(file) {
+  return file.replace(/\.html?$/i,"").replace(/[_]+/g," ")
+    .replace(/\s+/g," ").trim().replace(/\b[a-z]/g,c=>c.toUpperCase())
+    .replace(/\b(Adc|Dac|Ram|Fpga|Cpld|Lut|Pipo|Piso|Sipo|Siso|Sar|Dc|Ac)\b/g,m=>m.toUpperCase());
 }
-
-async function loadSimulations() {
-  const status = document.getElementById("status");
-  const grid = document.getElementById("simulationGrid");
-
-  try {
-    const response = await fetch(apiURL);
-
-    if (!response.ok) {
-      throw new Error("Unable to retrieve the simulation list.");
-    }
-
-    const files = await response.json();
-
-    const simulations = files
-      .filter(file =>
-        file.type === "file" &&
-        file.name.toLowerCase().endsWith(".html") &&
-        file.name.toLowerCase() !== "index.html"
-      )
-      .sort((a, b) => a.name.localeCompare(b.name));
-
-    status.textContent = "";
-
-    if (simulations.length === 0) {
-      status.textContent = "No simulations found yet.";
-      return;
-    }
-
-    simulations.forEach(file => {
-      const title = makeTitle(file.name);
-
-      const card = document.createElement("div");
-      card.className = "card";
-
-      const heading = document.createElement("h3");
-      heading.textContent = title;
-
-      const description = document.createElement("p");
-      description.textContent =
-        "Explore this interactive ECE simulation.";
-
-      const link = document.createElement("a");
-      link.href = encodeURIComponent(file.name);
-      link.textContent = "Open Simulation";
-
-      card.appendChild(heading);
-      card.appendChild(description);
-      card.appendChild(link);
-
-      grid.appendChild(card);
-    });
-
-  } catch (error) {
-    status.textContent =
-      "Unable to load simulations. Please refresh the page or try again later.";
-
-    console.error(error);
+function inventory(paths) {
+  const items = [];
+  for (const path of new Set(paths.map(p=>p.replace(/^\/+/, "")))) {
+    const parts=path.split("/"), file=parts.at(-1);
+    if (!/\.html?$/i.test(file) || ignore.has(file.toLowerCase())) continue;
+    if (parts.length>1 && (!aliases.has(parts[0].toLowerCase()) || parts.slice(1,-1).some(p=>supportFolders.has(p.toLowerCase())))) continue;
+    const subject=parts.length>1?aliases.get(parts[0].toLowerCase()):(legacySubjects[file] || "Miscellaneous");
+    items.push({path,file,subject,title:titleFor(file),nested:parts.length>1});
   }
+  // If original and moved copy coexist, show the organised copy once.
+  const nestedNames=new Set(items.filter(i=>i.nested).map(i=>i.subject+"|"+i.file));
+  return items.filter(i=>i.nested||!nestedNames.has(i.subject+"|"+i.file))
+    .sort((a,b)=>a.title.localeCompare(b.title,undefined,{numeric:true,sensitivity:"base"}));
 }
-  <!-- Trigger fresh GitHub Pages deployment -->
-
-loadSimulations();
+function linkFor(path){return "./"+path.split("/").map(encodeURIComponent).join("/")}
+const paths=Array.from(document.getElementById("inventory").content.querySelectorAll("[data-path]"),el=>el.dataset.path);
+const items=inventory(paths);
+const filters=document.getElementById("filters"), results=document.getElementById("results"), search=document.getElementById("search"), all=document.getElementById("all"),status=document.getElementById("status");
+let selected="all";
+function make(tag,cls,text){const el=document.createElement(tag);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el}
+for(const subject of subjects){
+  const button=make("button","subject");button.type="button";button.dataset.subject=subject.id;button.setAttribute("aria-pressed","false");
+  const head=make("span","subject-head");head.append(make("span","",subject.id),make("span","count",String(items.filter(i=>i.subject===subject.id).length)));
+  button.append(head,make("small","",subject.id==="Miscellaneous"?"Other engineering simulations":subject.name));
+  button.addEventListener("click",()=>{selected=subject.id;render()});filters.append(button);
+}
+all.addEventListener("click",()=>{selected="all";render()});
+search.addEventListener("input",render);
+function render(){
+  all.setAttribute("aria-pressed",String(selected==="all"));
+  all.textContent="All simulations · "+items.length;
+  for(const b of filters.querySelectorAll("button"))b.setAttribute("aria-pressed",String(b.dataset.subject===selected));
+  const words=search.value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const shown=items.filter(i=>(selected==="all"||i.subject===selected)&&words.every(w=>(i.title+" "+i.file+" "+i.subject+" "+subjects.find(s=>s.id===i.subject).name).toLowerCase().includes(w)));
+  status.textContent=shown.length+" of "+items.length+" simulations";
+  results.replaceChildren();
+  for(const subject of subjects){
+    const entries=shown.filter(i=>i.subject===subject.id);if(!entries.length)continue;
+    const section=make("section","group"),h=make("div","group-head"),grid=make("div","cards");
+    h.append(make("h2","",subject.name),make("span","",entries.length+" simulation"+(entries.length===1?"":"s")));
+    for(const item of entries){
+      const card=make("article","card"),a=make("a","","Open simulation →");a.href=linkFor(item.path);
+      a.setAttribute("aria-label","Open "+item.title);card.append(make("h3","",item.title),a);grid.append(card);
+    }
+    section.append(h,grid);results.append(section);
+  }
+  if(!shown.length)results.append(make("p","empty",items.length?(words.length?"No matching simulations. Try another search.":"No simulations in this subject yet."):"No simulations found in the published inventory. Check the Pages build."));
+}
+render();
 </script>
-
 </body>
 </html>
