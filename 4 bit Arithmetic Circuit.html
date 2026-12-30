@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>4-bit arithmetic circuit</title>
+<meta name="claude:search" content="Interactive 4-bit arithmetic circuit with four full adders and 4×1 multiplexers. Click the inputs A, B, S1, S0 and Cin to see wire values, outputs D and Cout, and the matching function table row.">
+<style>
+:root{--bg:#fff;--ink:#1c1c1c;--off:#555;--on:#d9480f;--hl:#ffe8cc;--line:#999;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#16181c;--ink:#e8e8e8;--off:#a0a4aa;--on:#ff922b;--hl:#4a3218;--line:#666;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#16181c;--ink:#e8e8e8;--off:#a0a4aa;--on:#ff922b;--hl:#4a3218;--line:#666;color-scheme:dark}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font-family:Arial,Helvetica,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:1.5vw;height:100%;padding:6px 10px;box-sizing:border-box}
+svg{width:100%;height:100%;min-height:0;display:block}
+aside{display:flex;flex-direction:column;justify-content:center;min-height:0;font-size:clamp(9px,min(3vh,1.45vw),17px)}
+h1{font-size:1.3em;margin:0 0 .5em}
+table{border-collapse:collapse;width:100%;text-align:center}
+th,td{padding:.18em .3em;white-space:nowrap}
+th{border-top:2px solid var(--ink);border-bottom:1px solid var(--ink)}
+tbody tr{cursor:pointer}tbody tr:last-child{border-bottom:2px solid var(--ink)}
+tr.sel{background:var(--hl);font-weight:bold}
+td:nth-child(n+5){text-align:left}
+.o{text-decoration:overline}
+#res{margin-top:.8em;line-height:1.6;font-variant-numeric:tabular-nums}
+p{margin:.5em 0 0;opacity:.75}
+@media(orientation:portrait){main{display:block;height:auto}svg{height:auto}aside{font-size:clamp(9px,2.7vw,16px)}}
+text{fill:var(--ink);font-size:19px}
+.i{font-style:italic}
+.w{fill:none;stroke:var(--off);stroke-width:2}.w.on{stroke:var(--on);stroke-width:3.5}
+.c{fill:none;stroke:var(--bg);stroke-width:8}
+.d{fill:var(--off)}.d.on{fill:var(--on)}
+.box{fill:none;stroke:var(--ink);stroke-width:2}
+.btn{cursor:pointer}.out{cursor:default}.btn circle{fill:var(--bg);stroke:var(--off);stroke-width:2}
+.btn.on circle{fill:var(--on);stroke:var(--on)}.btn.on .v{fill:var(--bg)}
+.btn:focus{outline:none}.btn:focus-visible circle{stroke:var(--ink);stroke-width:5}
+.v{font-weight:bold;text-anchor:middle}
+</style></head><body>
+<main>
+<svg id="s" viewBox="-42 4 934 1100" role="group" aria-label="4-bit arithmetic circuit"></svg>
+<aside>
+<h1>4-bit arithmetic circuit</h1>
+<table><thead><tr><th><i>S</i><sub>1</sub></th><th><i>S</i><sub>0</sub></th><th><i>C</i><sub>in</sub></th><th><i>Y</i></th><th>D = A + Y + C<sub>in</sub></th><th>Microoperation</th></tr></thead><tbody id="t"></tbody></table>
+<div id="res" aria-live="polite"></div>
+<p>Click an input circle to toggle it, or a table row to select that operation.</p>
+</aside>
+</main>
+<script>
+const st={cin:0,s1:0,s0:0,a:[1,0,1,0],b:[1,1,0,0]};
+const nb='<tspan text-decoration="overline">B</tspan>';
+const ops=[['B','A + B','Add'],['B','A + B + 1','Add with carry'],['~','A + ~','Subtract with borrow'],['~','A + ~ + 1','Subtract'],['0','A','Transfer A'],['0','A + 1','Increment A'],['1','A − 1','Decrement A'],['1','A','Transfer A']];
+const T=(x,y,t,sub='',c='i')=>`<text x="${x}" y="${y}" class="${c}">${t}<tspan font-size="14" dy="4">${sub}</tspan></text>`;
+function draw(){
+ let h='';
+ const W=(d,v)=>h+=`<path class="c" d="${d}"/><path class="w${v?' on':''}" d="${d}"/>`;
+ const J=(x,y,v)=>h+=`<circle class="d${v?' on':''}" cx="${x}" cy="${y}" r="4.5"/>`;
+ const R=(x,y,w,H)=>h+=`<rect class="box" x="${x}" y="${y}" width="${w}" height="${H}"/>`;
+ const inv=(x,y,v)=>h+=`<path class="box" d="M${x} ${y-21}L${x+40} ${y}L${x} ${y+21}Z"/><circle class="box" cx="${x+47}" cy="${y}" r="7"/>`;
+ const btn=(k,x,y,v,name)=>h+=`<g class="${k?'btn':'btn out'}${v?' on':''}" ${k?`data-k="${k}" tabindex="0" role="button"`:'role="img"'} aria-label="${name} = ${v}"><circle cx="${x}" cy="${y}" r="13.5"/><text class="v" x="${x}" y="${y+7}">${v}</text></g>`;
+ const {cin,s1,s0,a,b}=st, sel=s1*2+s0;
+ let c=[cin],y=[],d=[];
+ for(let i=0;i<4;i++){y[i]=[b[i],1-b[i],0,1][sel];const n=a[i]+y[i]+c[i];d[i]=n&1;c[i+1]=n>>1}
+ W('M57 24H728V132',cin);W('M57 43H320V881H354',s1);W('M57 66H283V911H354',s0);
+ W('M107 1072H147V1003H209V310H354',0);W('M147 1072H168',0);W('M222 1072H246V337H354',1);
+ J(147,1072,0);J(209,1003,0);J(246,1031,1);
+ h+=T(89,1079,'0','','')+T(254,1079,'1','','');inv(168,1072);
+ [175,406,638,870].forEach((m,i)=>{
+  const ay=[152,383,614,846][i],by=m+78,f=[132,364,595,827][i],out=m+87;
+  W(`M57 ${ay}H630`,a[i]);
+  W(`M57 ${by}H354`,b[i]);W(`M83 ${by}V${by+29}H112`,b[i]);W(`M166 ${by+29}H354`,1-b[i]);J(83,by,b[i]);inv(112,by+29);
+  if(i<3){W(`M320 ${m+11}H354`,s1);W(`M283 ${m+39}H354`,s0);J(320,m+11,s1);J(283,m+39,s0);
+   W(`M209 ${m+135}H354`,0);W(`M246 ${m+162}H354`,1);J(246,m+162,1);if(i)J(209,m+135,0)}
+  else{W('M209 1003H354',0);W('M246 1031H354',1)}
+  R(354,m,148,175);
+  h+=T(362,m+18,'S','1')+T(362,m+46,'S','0');
+  [0,1,2,3].forEach(p=>h+=T(362,by+7+p*28.3,p,'','')); 
+  h+=T(408,m+84,'4 × 1','','')+T(406,m+106,'MUX','','');
+  h+=`<path d="M378 ${by+sel*28.3}H440L480 ${out}H502" class="w${y[i]?' on':''}" stroke-dasharray="6 4"/>`;
+  W(`M502 ${out}H630`,y[i]);
+  R(630,f,120,149);
+  h+=T(639,f+27,'X',i)+T(639,f+139,'Y',i)+T(716,f+27,'C',i)+T(716,f+139,'C',i+1)+T(674,f+82,'FA','','');
+  W(`M750 ${f+76}H795`,d[i]);h+=T(801,f+83,'D',i);btn('',858,f+76,d[i],'D'+i);
+  if(i<3)W(`M728 ${f+149}V${f+232}`,c[i+1]);
+  h+=T(5,ay+6,'A',i)+T(5,by+6,'B',i);btn('a'+i,-22,ay,a[i],'A'+i);btn('b'+i,-22,by,b[i],'B'+i);
+ });
+ W('M728 976V1057H795',c[4]);h+=T(801,1063,'C','out');btn('',858,1057,c[4],'Cout');
+ h+=T(5,30,'C','in')+T(5,49,'S','1')+T(5,73,'S','0');
+ btn('cin',-22,18,cin,'Cin');btn('s1',-22,47,s1,'S1');btn('s0',-22,76,s0,'S0');
+ s.innerHTML=h;
+ const cur=sel*2+cin;
+ const nbh='<span class="o">B</span>';
+ t.innerHTML=ops.map((o,i)=>`<tr data-r="${i}" tabindex="0" class="${i==cur?'sel':''}"><td>${i>>2}</td><td>${i>>1&1}</td><td>${i&1}</td><td>${o[0].replace('~',nbh)}</td><td>D = ${o[1].replace('~',nbh)}</td><td>${o[2]}</td></tr>`).join('');
+ const n=v=>[...v].reverse().join(''),num=v=>v.reduce((q,x,i)=>q+(x<<i),0),f=(l,v)=>`${l} = ${n(v)} (${num(v)})`;
+ res.innerHTML=`<b>${ops[cur][2]}</b><br>${f('A',a)} &emsp; ${f('B',b)} &emsp; ${f('Y',y)}<br><b>${f('D',d)}</b> &emsp; C<sub>out</sub> = ${c[4]}`;
+}
+function act(e){
+ const g=e.target.closest('[data-k],[data-r]');if(!g)return;
+ const k=g.dataset.k,r=g.dataset.r;
+ if(r!=null){st.s1=r>>2;st.s0=r>>1&1;st.cin=r&1}
+ else if(k[0]=='a'||k[0]=='b')st[k[0]][k[1]]^=1;else st[k]^=1;
+ draw();
+ document.querySelector(r!=null?`[data-r="${r}"]`:`[data-k="${k}"]`).focus({preventScroll:true});
+}
+addEventListener('click',act);
+addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.closest('[data-k],[data-r]')){e.preventDefault();act(e)}});
+draw();
+</script></body></html>
